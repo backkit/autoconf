@@ -1,6 +1,5 @@
 const fs = require('fs');
 const path = require('path');
-const inquirer = require('inquirer');
 const yaml = require('js-yaml');
 
 class Autoconf {
@@ -104,9 +103,9 @@ class Autoconf {
             this.log(`create file ${rule.putFileOnce}`);
             this.log()
             this.log("```");
-            this.log(yaml.safeDump(rule.contentYml, {skipInvalid: true}));
+            this.log(yaml.dump(rule.contentYml, {skipInvalid: true}));
             this.log("```");
-            fs.writeFileSync(rule.putFileOnce, yaml.safeDump(rule.contentYml, {skipInvalid: true}));
+            fs.writeFileSync(rule.putFileOnce, yaml.dump(rule.contentYml, {skipInvalid: true}));
           } else if (rule.contentJson) {
             this.log("");
             this.log(`create dir ${pardir}`);
@@ -162,6 +161,7 @@ class Autoconf {
         this._cleanPromptQuestions();
 
         // run prompt
+        const {default: inquirer} = await import('inquirer');
         return inquirer.prompt(this.promptQuestions).then(answers => {
           this.answers = answers;
           this.config = this.configTransformer(this, answers);
@@ -189,6 +189,7 @@ class Autoconf {
       .catch((err) => {
         this.log(`error configuring ${this.serviceName} service (${this.npmModuleName})`);
         this.logerr(err);
+        process.exitCode = 1;
       }); 
     } else {
       this.log("skip autoconf");
